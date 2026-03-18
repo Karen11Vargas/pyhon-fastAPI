@@ -1,10 +1,9 @@
-from fastapi import  Path, Query, Depends, APIRouter
+from fastapi import  Path, Query, Depends, APIRouter, HTTPException, status
 from fastapi.responses import JSONResponse
 from typing import List
 from middlewares.jwt_validation import JWTBearer
 
 #Importar db
-from models.movie import Movie as MovieModel
 from fastapi.encoders import jsonable_encoder
 from schemas.movie import Model
 from services.movie import MovieService
@@ -16,26 +15,33 @@ movie_router = APIRouter()
 def all()-> List[Model]:
     
     data= MovieService().all_movies()
+    print(data)
 
-    return JSONResponse(status_code=200, content=jsonable_encoder(data))
+    return data
 
 #Validación Path
 @movie_router.get('/movies/{id}', tags=['Movies'],  response_model=Model)
 def movies_filter(id:int= Path(ge=1, le=100)) -> Model:
 
-    
     data = MovieService().filter_movies(id)
     if not data:
-        return JSONResponse(content="No encontrado")
-    return JSONResponse(content=jsonable_encoder(data))
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Película no encontrada"
+        )
+
+    return data
 
 #Parametros Query, se pasa el parametro en la funcion y no en la etiqueta
 @movie_router.get('/movies/', tags=['Movies'],  response_model=List[Model])
-def movies_query(year:int = Query(ge=2022, le=2024),  category:str = Query(max_length=20))->List[Model]:
+def movies_query(year:int = Query(ge=2022, le=2024), category:str = Query(max_length=20)):
     
     data = MovieService().query_movies(year,category)
     if not data:
-        return JSONResponse(content="No encontrado")
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Películas no encontradas"
+        )
     return JSONResponse(content=jsonable_encoder(data))
 
 #Crear

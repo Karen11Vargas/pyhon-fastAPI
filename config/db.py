@@ -1,16 +1,15 @@
-import os
-from sqlalchemy import create_engine
-from sqlalchemy.orm.session import sessionmaker
-from sqlalchemy.ext.declarative import declarative_base
 
 
-sqlite_file_name = "../database.sqlite"
-base_dir = os.path.dirname(os.path.realpath(__file__))
+import pyodbc
 
-database_url = f"sqlite:///{os.path.join(base_dir,sqlite_file_name)}"
+def get_connection():
+    return pyodbc.connect(
+        "DRIVER={ODBC Driver 18 for SQL Server};"
+        "SERVER=srvsqltoc01.intercobros.local\DEV_001;"
+        "DATABASE=B4S3P7M;"
+        "UID=User_BPm-05022025;"
+        "PWD=RCYs365Ti2y2R4u1k)(;"
+        "TrustServerCertificate=yes;"
+    )
 
-engine =create_engine(database_url, echo=True)
-
-Session = sessionmaker(bind=engine)
-
-Base = declarative_base()
+print("Conectado OK")
